@@ -80,7 +80,7 @@ nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
 <div id="toast"></div>
 <script>
 const $=i=>document.getElementById(i),md=navigator.mediaDevices;
-const D={vol:1,mute:false,pan:0,ns:true,ec:false,agc:true,boost:0,gateOn:false,gate:-65,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,route:false,hue:270,theme:'auto',inDev:'',outDev:''};
+const D={vol:1,mute:false,pan:0,ns:true,ec:false,agc:true,boost:0,gateOn:false,gate:-65,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,route:false,direct:false,hue:270,theme:'auto',inDev:'',outDev:''};
 let S=JSON.parse(JSON.stringify(D));
 try{Object.assign(S,JSON.parse(localStorage.getItem('lm2')))}catch(e){}
 const save=()=>{try{localStorage.setItem('lm2',JSON.stringify(S))}catch(e){}};
@@ -132,6 +132,7 @@ sw($('gate'),'Noise gate','Silences the mic when you stop talking','gateOn');
 sl($('gate'),'Threshold',-80,-20,1,v=>v+' dB','gate');sl($('gate'),'Hold time',0,1000,10,v=>v+' ms','hold');
 sl($('flt'),'Low-cut (rumble)',20,400,5,hz,'lowcut');sl($('flt'),'High-cut (hiss)',3000,20000,100,hz,'highcut');
 sw($('flt'),'Limiter / compressor','Prevents loud peaks and clipping','comp');
+sw($('flt'),'Direct mode','Bypasses all effects. Use it to test the mic','direct',direct);
 sw($('flt'),'Media-player output','Try this if sound plays only from the phone, not Bluetooth or AUX','route',route);
 sw($('app'),'Keep screen on','Stops the phone sleeping while live','awake',lock);
 const th=document.createElement('div');th.className='chips';['auto','dark','light'].forEach(n=>{const c=document.createElement('button');c.className='chip';c.textContent='Theme: '+n;c.onclick=()=>{S.theme=n;save();skin()};th.appendChild(c)});$('app').appendChild(th);
@@ -161,18 +162,19 @@ function build(){
  dly.connect(fbf);fbf.connect(fb);fb.connect(dly);msd=ctx.createMediaStreamDestination();master.connect(pan);master.connect(an);route();
  ctx.onstatechange=()=>{if(ctx&&ctx.state=='suspended')ctx.resume().catch(()=>{})};
  apply()}
+function direct(){if(!ctx||!src)return;try{src.disconnect(master)}catch(e){}if(S.direct)src.connect(master);apply()}
 function route(){if(!ctx)return;const ae=$('ae');for(const d of [ctx.destination,msd]){try{pan.disconnect(d)}catch(e){}}
  if(S.route){pan.connect(msd);ae.srcObject=msd.stream;ae.play().catch(()=>toast('Tap the mic button again to start media output'))}else{ae.srcObject=null;pan.connect(ctx.destination)}}
 function apply(){if(!ctx)return;const t=ctx.currentTime,f=(p,v,c=.02)=>p.setTargetAtTime(v,t,c);
  f(master.gain,S.mute?0:S.vol);f(pan.pan,S.pan);f(hpf.frequency,S.lowcut);f(lpf.frequency,S.highcut);
  f(pre.gain,Math.pow(10,(S.pre+S.boost)/20));eq.forEach((e,i)=>f(e.gain,S.eq[i]));
- f(dly.delayTime,S.eTime,.05);f(fb.gain,S.echo?S.eFb:0);f(wet.gain,S.echo?S.eMix:0);f(fbf.frequency,S.eTone);
+ f(dly.delayTime,S.eTime,.05);f(fb.gain,S.echo?S.eFb:0);f(dry.gain,S.direct?0:1);f(wet.gain,S.echo&&!S.direct?S.eMix:0);f(fbf.frequency,S.eTone);
  f(comp.threshold,S.comp?-12:0);f(comp.ratio,S.comp?12:1)}
 async function mic(){
  const base={echoCancellation:S.ec,noiseSuppression:S.ns,autoGainControl:S.agc,latency:0};
  try{return await md.getUserMedia({audio:S.inDev?{...base,deviceId:{exact:S.inDev}}:base})}
  catch(e){if(S.inDev&&e.name=='OverconstrainedError'){S.inDev='';save();toast('Selected mic unavailable, using default');return mic()}throw e}}
-function attach(){src=ctx.createMediaStreamSource(stream);src.connect(hpf);
+function attach(){src=ctx.createMediaStreamSource(stream);src.connect(hpf);if(S.direct)src.connect(master);
  stream.getAudioTracks()[0].onended=()=>{if(!ctx)return;toast('Microphone disconnected');restart()}}
 async function restart(){if(!ctx)return;
  try{stream.getTracks().forEach(t=>t.onended=null||t.stop());src.disconnect();stream=await mic();attach();showErr('');devs()}
@@ -195,7 +197,7 @@ function setUI(on){$('orb').classList.toggle('on',on);$('ico').setAttribute('d',
 function gate(){if(!ctx)return;const b=new Float32Array(aIn.fftSize);aIn.getFloatTimeDomainData(b);
  let s=0;for(const v of b)s+=v*v;const d=20*Math.log10(Math.sqrt(s/b.length)+1e-9),now=performance.now();maxDb=Math.max(maxDb,d);
  if(!S.gateOn||d>S.gate){last=now;gOpen=1}else if(now-last>S.hold)gOpen=0;
- gain.gain.setTargetAtTime(gOpen,ctx.currentTime,gOpen?.005:.06);$('gt').textContent=S.gateOn?(gOpen?'Gate open':'Gate closed'):'Gate off'}
+ gain.gain.setTargetAtTime(gOpen,ctx.currentTime,gOpen?.005:.06);$('gt').textContent='Mic '+Math.max(-99,Math.round(d))+' dB'+(S.gateOn?(gOpen?' · gate open':' · gate closed'):'')}
 const cv=$('cv'),cx=cv.getContext('2d');
 function draw(){const r=devicePixelRatio||1,w=cv.clientWidth*r,h=cv.clientHeight*r;if(cv.width!=w){cv.width=w;cv.height=h}
  const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);cx.clearRect(0,0,w,h);
