@@ -61,7 +61,7 @@ nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
   <div id="err"></div>
   <div class="card orbw"><button id="orb" aria-label="Start or stop"><svg viewBox="0 0 24 24"><path id="ico" d=""/></svg></button>
    <div id="hint" class="sub">Tap to go live</div><canvas id="cv"></canvas>
-   <div class="chips"><span class="chip" id="lat">Latency –</span><span class="chip" id="gt">Gate –</span></div></div>
+   <div class="chips"><span class="chip" id="lat">Latency –</span><span class="chip" id="gt">Gate –</span><span class="chip" id="test">Test sound</span></div></div>
   <div class="card"><h2>Output</h2><div id="live"></div></div>
  </section>
  <section class="pg" id="p1"><div class="card"><h2>Presets</h2><div class="chips" id="pre"></div></div>
@@ -79,10 +79,10 @@ nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
 <div id="toast"></div>
 <script>
 const $=i=>document.getElementById(i),md=navigator.mediaDevices;
-const D={vol:1,mute:false,pan:0,ns:true,ec:false,agc:false,gateOn:true,gate:-55,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,hue:270,theme:'auto',inDev:'',outDev:''};
+const D={vol:1,mute:false,pan:0,ns:true,ec:false,agc:true,boost:0,gateOn:false,gate:-65,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,hue:270,theme:'auto',inDev:'',outDev:''};
 let S=JSON.parse(JSON.stringify(D));
-try{Object.assign(S,JSON.parse(localStorage.getItem('lm')))}catch(e){}
-const save=()=>{try{localStorage.setItem('lm',JSON.stringify(S))}catch(e){}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('lm2')))}catch(e){}
+const save=()=>{try{localStorage.setItem('lm2',JSON.stringify(S))}catch(e){}};
 const syncs=[];
 const P={mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
 off:'M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z',
@@ -113,7 +113,7 @@ function showErr(m){const e=$('err');e.textContent=m;e.style.display=m?'block':'
 const pct=v=>Math.round(v*100)+'%',db=v=>(v>0?'+':'')+v+' dB',hz=v=>v>=1000?(v/1000)+' kHz':v+' Hz',ms=v=>Math.round(v*1000)+' ms';
 
 // ---- build screens ----
-sl($('live'),'Volume',0,3,.05,pct,'vol');
+sl($('live'),'Volume',0,3,.05,pct,'vol');sl($('live'),'Mic boost',0,30,1,v=>'+'+v+' dB','boost');
 sl($('live'),'Balance (L / R)',-1,1,.05,v=>v==0?'Center':(v<0?'L ':'R ')+Math.abs(v*100|0),'pan',1);
 sw($('live'),'Mute','Keeps everything running, silences output','mute');
 const BANDS=[[60,'lowshelf','60'],[150,'peaking','150'],[400,'peaking','400'],[1000,'peaking','1k'],[2400,'peaking','2.4k'],[6000,'peaking','6k'],[15000,'highshelf','15k']];
@@ -144,7 +144,7 @@ skin();matchMedia('(prefers-color-scheme:dark)').onchange=skin;
  $('nav').appendChild(b)});$('nav').firstChild.classList.add('a');
 
 // ---- audio ----
-let ctx,stream,src,aIn,hpf,lpf,gain,pre,eq,comp,dry,dly,fb,fbf,wet,master,pan,an,gOpen=1,last=0,raf,gt,wl;
+let maxDb=-200,ctx,stream,src,aIn,hpf,lpf,gain,pre,eq,comp,dry,dly,fb,fbf,wet,master,pan,an,gOpen=1,last=0,raf,gt,wl;
 function build(){
  ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  hpf=ctx.createBiquadFilter();hpf.type='highpass';lpf=ctx.createBiquadFilter();lpf.type='lowpass';
@@ -161,7 +161,7 @@ function build(){
  apply()}
 function apply(){if(!ctx)return;const t=ctx.currentTime,f=(p,v,c=.02)=>p.setTargetAtTime(v,t,c);
  f(master.gain,S.mute?0:S.vol);f(pan.pan,S.pan);f(hpf.frequency,S.lowcut);f(lpf.frequency,S.highcut);
- f(pre.gain,Math.pow(10,S.pre/20));eq.forEach((e,i)=>f(e.gain,S.eq[i]));
+ f(pre.gain,Math.pow(10,(S.pre+S.boost)/20));eq.forEach((e,i)=>f(e.gain,S.eq[i]));
  f(dly.delayTime,S.eTime,.05);f(fb.gain,S.echo?S.eFb:0);f(wet.gain,S.echo?S.eMix:0);f(fbf.frequency,S.eTone);
  f(comp.threshold,S.comp?-12:0);f(comp.ratio,S.comp?12:1)}
 async function mic(){
@@ -179,7 +179,7 @@ function fail(e){const m={NotAllowedError:'Microphone permission was denied. All
 async function start(){
  if(!md||!window.isSecureContext){showErr('This browser or page cannot use the microphone. Open it over HTTPS in Chrome.');return}
  try{showErr('');stream=await mic();build();attach();await ctx.resume();
-  gt=setInterval(gate,10);draw();lock();devs();setUI(true);
+  maxDb=-200;gt=setInterval(gate,10);setTimeout(()=>{if(ctx&&maxDb<-75)showErr('No sound is reaching the app from the microphone. Check Chrome’s mic permission, close other apps using the mic, or pick another mic in Settings.')},3500);draw();lock();devs();setUI(true);
   const l=((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000;$('lat').textContent='Latency ≈ '+l.toFixed(0)+' ms';
   if(S.outDev)setOut(S.outDev);
   if(!localStorage.getItem('lmTip')){toast('Use headphones to avoid feedback');try{localStorage.setItem('lmTip',1)}catch(e){}}
@@ -189,7 +189,7 @@ function stop(){cancelAnimationFrame(raf);clearInterval(gt);stream&&stream.getTr
 function setUI(on){$('orb').classList.toggle('on',on);$('ico').setAttribute('d',on?P.mic:P.off);$('state').textContent=on?'Live':'Stopped';
  $('state').classList.toggle('on',on);$('hint').textContent=on?'Tap to stop':'Tap to go live';if(!on){$('gt').textContent='Gate –'}}
 function gate(){if(!ctx)return;const b=new Float32Array(aIn.fftSize);aIn.getFloatTimeDomainData(b);
- let s=0;for(const v of b)s+=v*v;const d=20*Math.log10(Math.sqrt(s/b.length)+1e-9),now=performance.now();
+ let s=0;for(const v of b)s+=v*v;const d=20*Math.log10(Math.sqrt(s/b.length)+1e-9),now=performance.now();maxDb=Math.max(maxDb,d);
  if(!S.gateOn||d>S.gate){last=now;gOpen=1}else if(now-last>S.hold)gOpen=0;
  gain.gain.setTargetAtTime(gOpen,ctx.currentTime,gOpen?.005:.06);$('gt').textContent=S.gateOn?(gOpen?'Gate open':'Gate closed'):'Gate off'}
 const cv=$('cv'),cx=cv.getContext('2d');
@@ -209,6 +209,7 @@ async function setOut(id){try{if(ctx&&ctx.setSinkId)await ctx.setSinkId(id)}catc
 $('din').onchange=()=>{S.inDev=$('din').value;save();restart()};
 $('dout').onchange=()=>{S.outDev=$('dout').value;save();setOut(S.outDev)};
 if(md)md.ondevicechange=devs;
+$('test').onclick=()=>{if(!ctx){toast('Tap the mic button first');return}const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.25;o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.5);toast('Playing a beep. If you hear it, speakers work.')};
 $('orb').onclick=()=>ctx?stop():start();
 $('rst').onclick=()=>{const k=[S.inDev,S.outDev];S=JSON.parse(JSON.stringify(D));S.inDev=k[0];S.outDev=k[1];save();syncs.forEach(f=>f());skin();apply();restart();toast('Settings reset')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx){ctx.resume().catch(()=>{});lock()}});
