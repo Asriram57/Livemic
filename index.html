@@ -75,11 +75,12 @@ nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
   <div class="card"><h2>App</h2><div id="app"></div><div class="chips" id="hues"></div><button class="btn" id="rst">Reset all settings</button></div>
  </section>
 </main>
+<audio id="ae" playsinline autoplay hidden></audio>
 <nav id="nav"></nav>
 <div id="toast"></div>
 <script>
 const $=i=>document.getElementById(i),md=navigator.mediaDevices;
-const D={vol:1,mute:false,pan:0,ns:true,ec:false,agc:true,boost:0,gateOn:false,gate:-65,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,hue:270,theme:'auto',inDev:'',outDev:''};
+const D={vol:1,mute:false,pan:0,ns:true,ec:false,agc:true,boost:0,gateOn:false,gate:-65,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,route:false,hue:270,theme:'auto',inDev:'',outDev:''};
 let S=JSON.parse(JSON.stringify(D));
 try{Object.assign(S,JSON.parse(localStorage.getItem('lm2')))}catch(e){}
 const save=()=>{try{localStorage.setItem('lm2',JSON.stringify(S))}catch(e){}};
@@ -131,6 +132,7 @@ sw($('gate'),'Noise gate','Silences the mic when you stop talking','gateOn');
 sl($('gate'),'Threshold',-80,-20,1,v=>v+' dB','gate');sl($('gate'),'Hold time',0,1000,10,v=>v+' ms','hold');
 sl($('flt'),'Low-cut (rumble)',20,400,5,hz,'lowcut');sl($('flt'),'High-cut (hiss)',3000,20000,100,hz,'highcut');
 sw($('flt'),'Limiter / compressor','Prevents loud peaks and clipping','comp');
+sw($('flt'),'Media-player output','Try this if sound plays only from the phone, not Bluetooth or AUX','route',route);
 sw($('app'),'Keep screen on','Stops the phone sleeping while live','awake',lock);
 const th=document.createElement('div');th.className='chips';['auto','dark','light'].forEach(n=>{const c=document.createElement('button');c.className='chip';c.textContent='Theme: '+n;c.onclick=()=>{S.theme=n;save();skin()};th.appendChild(c)});$('app').appendChild(th);
 [270,180,45,210,340,140].forEach(h=>{const c=document.createElement('button');c.className='chip';c.textContent='●';c.style.color=`hsl(${h} 85% 70%)`;c.onclick=()=>{S.hue=h;save();skin()};$('hues').appendChild(c)});
@@ -144,7 +146,7 @@ skin();matchMedia('(prefers-color-scheme:dark)').onchange=skin;
  $('nav').appendChild(b)});$('nav').firstChild.classList.add('a');
 
 // ---- audio ----
-let maxDb=-200,ctx,stream,src,aIn,hpf,lpf,gain,pre,eq,comp,dry,dly,fb,fbf,wet,master,pan,an,gOpen=1,last=0,raf,gt,wl;
+let maxDb=-200,msd,ctx,stream,src,aIn,hpf,lpf,gain,pre,eq,comp,dry,dly,fb,fbf,wet,master,pan,an,gOpen=1,last=0,raf,gt,wl;
 function build(){
  ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  hpf=ctx.createBiquadFilter();hpf.type='highpass';lpf=ctx.createBiquadFilter();lpf.type='lowpass';
@@ -156,9 +158,11 @@ function build(){
  aIn=ctx.createAnalyser();aIn.fftSize=512;
  let n=hpf;[lpf,gain,pre,...eq,comp].forEach(x=>{n.connect(x);n=x});
  hpf.connect(aIn);comp.connect(dry);dry.connect(master);comp.connect(dly);dly.connect(wet);wet.connect(master);
- dly.connect(fbf);fbf.connect(fb);fb.connect(dly);master.connect(pan);pan.connect(ctx.destination);master.connect(an);
+ dly.connect(fbf);fbf.connect(fb);fb.connect(dly);msd=ctx.createMediaStreamDestination();master.connect(pan);master.connect(an);route();
  ctx.onstatechange=()=>{if(ctx&&ctx.state=='suspended')ctx.resume().catch(()=>{})};
  apply()}
+function route(){if(!ctx)return;const ae=$('ae');for(const d of [ctx.destination,msd]){try{pan.disconnect(d)}catch(e){}}
+ if(S.route){pan.connect(msd);ae.srcObject=msd.stream;ae.play().catch(()=>toast('Tap the mic button again to start media output'))}else{ae.srcObject=null;pan.connect(ctx.destination)}}
 function apply(){if(!ctx)return;const t=ctx.currentTime,f=(p,v,c=.02)=>p.setTargetAtTime(v,t,c);
  f(master.gain,S.mute?0:S.vol);f(pan.pan,S.pan);f(hpf.frequency,S.lowcut);f(lpf.frequency,S.highcut);
  f(pre.gain,Math.pow(10,(S.pre+S.boost)/20));eq.forEach((e,i)=>f(e.gain,S.eq[i]));
@@ -185,7 +189,7 @@ async function start(){
   if(!localStorage.getItem('lmTip')){toast('Use headphones to avoid feedback');try{localStorage.setItem('lmTip',1)}catch(e){}}
  }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close();ctx=null;fail(e)}}
 function stop(){cancelAnimationFrame(raf);clearInterval(gt);stream&&stream.getTracks().forEach(t=>{t.onended=null;t.stop()});
- ctx&&ctx.close();ctx=src=stream=null;wl&&wl.release().catch(()=>{});wl=null;setUI(false);$('orb').style.setProperty('--l',0)}
+ ctx&&ctx.close();$('ae').srcObject=null;ctx=src=stream=null;wl&&wl.release().catch(()=>{});wl=null;setUI(false);$('orb').style.setProperty('--l',0)}
 function setUI(on){$('orb').classList.toggle('on',on);$('ico').setAttribute('d',on?P.mic:P.off);$('state').textContent=on?'Live':'Stopped';
  $('state').classList.toggle('on',on);$('hint').textContent=on?'Tap to stop':'Tap to go live';if(!on){$('gt').textContent='Gate –'}}
 function gate(){if(!ctx)return;const b=new Float32Array(aIn.fftSize);aIn.getFloatTimeDomainData(b);
