@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Live Mic</title>
+<style>
+:root{--h:270;--bg:hsl(var(--h) 14% 7%);--sf:hsl(var(--h) 12% 12%);--sh:hsl(var(--h) 10% 20%);--p:hsl(var(--h) 85% 78%);--op:hsl(var(--h) 50% 14%);--pc:hsl(var(--h) 35% 26%);--fg:hsl(var(--h) 15% 91%);--mu:hsl(var(--h) 8% 66%);--er:#f2b8b5}
+[data-t=light]{--bg:hsl(var(--h) 25% 97%);--sf:hsl(var(--h) 25% 92%);--sh:hsl(var(--h) 20% 83%);--p:hsl(var(--h) 55% 40%);--op:#fff;--pc:hsl(var(--h) 80% 90%);--fg:hsl(var(--h) 20% 12%);--mu:hsl(var(--h) 8% 38%);--er:#b3261e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 6px}
+h1{margin:0;font-size:1.45rem;font-weight:500}
+.chip{border:1px solid var(--sh);background:none;color:var(--fg);border-radius:9px;padding:7px 13px;font:inherit;font-size:.8rem;cursor:pointer}
+.chip.on,.chip:active{background:var(--pc);border-color:transparent}
+main{flex:1;overflow:auto;padding:6px 16px 100px}
+.pg{display:none;flex-direction:column;gap:12px;max-width:480px;margin:0 auto}.pg.a{display:flex}
+.card{background:var(--sf);border-radius:24px;padding:14px 18px}
+.card h2{margin:2px 0 6px;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.row{padding:6px 0}.row .t{display:flex;justify-content:space-between;font-size:.9rem}.row .t b{color:var(--p);font-weight:500}
+.sub{font-size:.78rem;color:var(--mu)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--sh) var(--a),var(--p) var(--a),var(--p) var(--b),var(--sh) var(--b))}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--sh) var(--a),var(--p) var(--a),var(--p) var(--b),var(--sh) var(--b))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:5px;height:36px;margin-top:-10px;border-radius:3px;background:var(--p);box-shadow:0 0 0 4px var(--sf)}
+input[type=range]::-moz-range-thumb{width:5px;height:36px;border:0;border-radius:3px;background:var(--p);box-shadow:0 0 0 4px var(--sf)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;cursor:pointer}
+.sw input{display:none}.tg{flex:none;width:52px;height:32px;border-radius:16px;border:2px solid var(--mu);position:relative;transition:.2s}
+.tg:after{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--mu);transition:.2s}
+.sw input:checked+.tg{background:var(--p);border-color:var(--p)}.sw input:checked+.tg:after{left:24px;top:4px;width:24px;height:24px;background:var(--op)}
+select{width:100%;margin:4px 0 8px;padding:13px;border-radius:12px;border:1px solid var(--sh);background:var(--sf);color:var(--fg);font:inherit}
+select:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+.orbw{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 4px}
+#orb{width:150px;height:150px;border-radius:50%;border:0;background:var(--pc);color:var(--p);display:grid;place-items:center;cursor:pointer;
+ transform:scale(calc(1 + var(--l,0)*.22));box-shadow:0 0 0 calc(var(--l,0)*40px) color-mix(in srgb,var(--p) 18%,transparent);transition:transform .06s,background .2s}
+#orb.on{background:var(--p);color:var(--op)}#orb svg{width:64px;height:64px;fill:currentColor}
+canvas{width:100%;height:84px;display:block}
+.eq{display:flex;justify-content:space-between;padding:4px 0}
+.b{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.7rem;color:var(--mu);width:38px}
+.vs{position:relative;width:36px;height:150px}.vs input{position:absolute;width:150px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.b i{font-style:normal;color:var(--fg)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav i{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;transition:.2s}nav svg{width:24px;height:24px;fill:currentColor}
+nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
+#err{display:none;background:color-mix(in srgb,var(--er) 18%,var(--sf));color:var(--er);border-radius:16px;padding:12px 16px;font-size:.88rem}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:440px;margin:auto;background:var(--fg);color:var(--bg);padding:13px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;text-align:center}
+#toast.s{opacity:1}
+.btn{border:0;border-radius:20px;padding:12px 20px;background:var(--pc);color:var(--p);font:inherit;font-weight:500;cursor:pointer;align-self:center}
+[hidden]{display:none!important}textarea{width:100%;height:72px;margin:4px 0;padding:10px;border-radius:12px;border:1px solid var(--sh);background:var(--sf);color:var(--fg);font:11px monospace;resize:none}
+#pt{touch-action:none;user-select:none;-webkit-user-select:none}a.chip{text-decoration:none}
+</style>
+</head>
+<body>
+<header><h1>Live Mic</h1><span class="chip" id="state">Stopped</span></header>
+<main>
+ <section class="pg a" id="p0">
+  <div id="err"></div>
+  <div class="card orbw"><button id="orb" aria-label="Start or stop"><svg viewBox="0 0 24 24"><path id="ico" d=""/></svg></button>
+   <div id="hint" class="sub">Tap to go live</div><canvas id="cv"></canvas>
+   <div class="chips"><span class="chip" id="lat">Latency –</span><span class="chip" id="gt">Gate –</span><span class="chip" id="test">Play test beep</span></div><button class="btn" id="pt" hidden>Hold to talk</button></div>
+  <div class="card"><h2>Output</h2><div id="live"></div></div>
+ </section>
+ <section class="pg" id="p1"><div class="card"><h2>Presets</h2><div class="chips" id="pre"></div></div>
+  <div class="card"><h2>Equalizer · dB</h2><div class="eq" id="eq"></div><div id="eqx"></div></div></section>
+ <section class="pg" id="p2"><div class="card"><h2>Echo effect</h2><div id="fx"></div></div></section>
+ <section class="pg" id="p3">
+  <div class="card"><h2>Devices (sound input and output)</h2><span class="sub">Microphone (sound input)</span><select id="din"></select><span class="sub">Speaker / headphones (sound output)</span><select id="dout"></select><div class="sub" id="dnote"></div></div>
+  <div class="card"><h2>Noise &amp; echo</h2><div id="ns"></div></div>
+  <div class="card"><h2>Noise gate</h2><div id="gate"></div></div>
+  <div class="card"><h2>Filters &amp; dynamics</h2><div id="flt"></div></div>
+  <div class="card"><h2>App</h2><div id="app"></div><div class="chips" id="hues"></div><button class="btn" id="rst">Reset all settings</button></div>
+ </section>
+
+ <section class="pg" id="p4">
+  <div class="card"><h2>Wireless link</h2><div class="sub" id="wd"></div>
+   <div class="chips"><button class="chip on" id="wm0">Send my mic to another phone</button><button class="chip" id="wm1">Receive from another phone</button><span class="chip" id="wst">Link: idle</span></div><div id="wc"></div>
+   <div class="sub">Your code (send this to the other phone)</div><textarea id="wo" readonly></textarea>
+   <div class="chips"><span class="chip" id="cp">Copy or share my code</span></div>
+   <div class="sub">Other phone’s code (paste it here)</div><textarea id="wi"></textarea>
+   <div class="chips"><span class="chip" id="ps">Paste code</span></div>
+   <button class="btn" id="mk">Step 1: Create my code</button> <button class="btn" id="cn">Step 3: Connect</button><button class="btn" id="rp" hidden>Step 2: Create reply code</button></div>
+  <div class="card"><h2>Bluetooth speaker / amplifier</h2>
+   <div class="sub">Step 1: pair the speaker in Android Settings → Bluetooth. Step 2: tap the button below. The app will use your phone’s own mic and play the sound on the Bluetooth speaker, then play a test beep.</div>
+   <button class="btn" id="btfix">Use phone mic + play on Bluetooth</button>
+   <div class="sub" id="bts"></div><div class="chips" id="btl"></div>
+   <div class="sub">Tap a device above to select it. Mic = sound input. Speaker = sound output.</div>
+   <div class="sub">Some devices show only an address (like 00:11:22…) because Android hides their name from websites. That is normal.</div>
+   <div class="sub">Headset buttons: play/pause mutes and unmutes.</div>
+   <button class="btn" id="btp">Optional: check device battery</button><div class="sub" id="bti"></div></div>
+  <div class="card"><h2>NFC tags</h2><div class="sub">Stick an NFC tag somewhere. Choose what it should do, tap Write NFC tag, then touch the tag to the back of the phone. Touching it later runs that action.</div><select id="nfc"></select>
+   <div class="chips"><span class="chip" id="nfw">Write NFC tag</span><span class="chip" id="nfr">Start reading NFC tags</span></div></div>
+ </section>
+ <section class="pg" id="p5">
+  <div class="card"><h2>Recorder</h2><div class="sub">Saves what you hear as an audio file you can download. Go live first.</div><button class="btn" id="rb">Start recording</button><div class="chips" id="rl"></div></div>
+  <div class="card"><h2>Voice effects</h2><div id="tfx"></div></div>
+  <div class="card"><h2>Pro tools</h2><div id="tmu"></div><span class="sub">Sleep timer (stop automatically after)</span><div class="chips" id="slp"></div></div>
+  <div class="card"><h2>Scenes</h2><div class="sub">Save all your settings in a slot. Tap Save scene on an empty slot, tap Load scene on a full slot.</div><div class="chips" id="sc"></div><button class="btn" id="ins" hidden>Install app</button></div>
+ </section>
+</main><audio id="rx" playsinline autoplay hidden></audio>
+<audio id="ae" playsinline autoplay hidden></audio>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script>
+const $=i=>document.getElementById(i),md=navigator.mediaDevices;
+const D={vol:1,mute:false,pan:0,ns:false,ec:false,agc:false,boost:0,gateOn:false,gate:-65,hold:200,lowcut:80,highcut:16000,comp:true,pre:0,eq:[0,0,0,0,0,0,0],echo:false,eTime:.3,eFb:.35,eMix:.4,eTone:4500,awake:true,route:true,direct:false,hue:270,theme:'auto',inDev:'',outDev:'',rvOn:false,rvMix:.3,rob:0,robHz:80,oDel:0,ptt:false,autoSw:true,stun:false,hq:false,rxVol:1};
+let S=JSON.parse(JSON.stringify(D));
+try{Object.assign(S,JSON.parse(localStorage.getItem('lm2')))}catch(e){}
+if(!S.v3){S.ns=S.agc=S.ec=false;S.route=true;S.v3=1}
+const save=()=>{try{localStorage.setItem('lm2',JSON.stringify(S))}catch(e){}};
+const syncs=[];
+const P={mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
+off:'M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z',
+tune:'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+fx:'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
+set:'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'};
+P.bt='M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z';P.tool='M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z';
+$('ico').setAttribute('d',P.mic);
+
+// ---- UI helpers ----
+const get=k=>Array.isArray(k)?S[k[0]][k[1]]:S[k],put=(k,v)=>{Array.isArray(k)?S[k[0]][k[1]]=v:S[k]=v};
+function fill(i){const mn=+i.min,mx=+i.max,p=(i.value-mn)/(mx-mn)*100,z=i.dataset.bi?(0-mn)/(mx-mn)*100:0;
+ i.style.setProperty('--a',Math.min(p,z)+'%');i.style.setProperty('--b',Math.max(p,z)+'%')}
+function sl(par,label,mn,mx,st,fmt,k,bi,vert){
+ const d=document.createElement('div');d.className=vert?'b':'row';
+ const inp=`<input type=range min=${mn} max=${mx} step=${st} ${bi?'data-bi=1':''}>`;
+ d.innerHTML=vert?`<i></i><div class=vs>${inp}</div><span>${label}</span>`:`<div class=t><span>${label}</span><b></b></div>${inp}`;
+ const i=d.querySelector('input'),o=d.querySelector(vert?'i':'b');
+ const sync=()=>{i.value=get(k);o.textContent=fmt(get(k));fill(i)};
+ i.oninput=()=>{put(k,+i.value);o.textContent=fmt(+i.value);fill(i);apply();save()};
+ sync();syncs.push(sync);par.appendChild(d)}
+function sw(par,label,sub,k,cb){
+ const d=document.createElement('label');d.className='sw';
+ d.innerHTML=`<span>${label}<br><span class=sub>${sub||''}</span></span><input type=checkbox><span class=tg></span>`;
+ const i=d.querySelector('input'),sync=()=>i.checked=S[k];
+ i.onchange=()=>{S[k]=i.checked;save();cb?cb():apply()};sync();syncs.push(sync);par.appendChild(d)}
+function toast(m){const t=$('toast');t.textContent=m;t.className='s';clearTimeout(t._);t._=setTimeout(()=>t.className='',2600)}
+function showErr(m){const e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
+const pct=v=>Math.round(v*100)+'%',db=v=>(v>0?'+':'')+v+' dB',hz=v=>v>=1000?(v/1000)+' kHz':v+' Hz',ms=v=>Math.round(v*1000)+' ms';
+
+// ---- build screens ----
+sl($('live'),'Output volume (how loud)',0,3,.05,pct,'vol');sl($('live'),'Mic boost (makes your voice louder)',0,30,1,v=>'+'+v+' dB','boost');
+sl($('live'),'Balance (left / right speaker)',-1,1,.05,v=>v==0?'Center':(v<0?'L ':'R ')+Math.abs(v*100|0),'pan',1);
+sw($('live'),'Mute','Silences the sound but keeps the mic on','mute');
+const BANDS=[[60,'lowshelf','60'],[150,'peaking','150'],[400,'peaking','400'],[1000,'peaking','1k'],[2400,'peaking','2.4k'],[6000,'peaking','6k'],[15000,'highshelf','15k']];
+BANDS.forEach((b,i)=>sl($('eq'),b[2],-12,12,.5,v=>v,['eq',i],1,1));
+sl($('eqx'),'Level before EQ (preamp)',-12,12,.5,db,'pre',1);
+const PRE={Flat:[0,0,0,0,0,0,0],Voice:[-8,-4,0,3,4,2,-2],'Bass boost':[8,6,3,0,0,0,0],'Treble boost':[0,0,0,0,3,6,8],Clear:[-6,-3,-1,2,5,5,3],Radio:[-12,-8,-2,6,6,-4,-10],Warm:[4,3,1,0,-2,-4,-6]};
+for(const n in PRE){const c=document.createElement('button');c.className='chip';c.textContent=n;c.onclick=()=>{S.eq=[...PRE[n]];syncs.forEach(f=>f());apply();save()};$('pre').appendChild(c)}
+sw($('fx'),'Enable echo','Adds repeating echoes to your voice','echo');
+sl($('fx'),'Echo gap (time between echoes)',.05,1,.01,ms,'eTime');sl($('fx'),'Echo repeats (how many times)',0,.9,.01,pct,'eFb');
+sl($('fx'),'Echo loudness (mix)',0,1,.01,pct,'eMix');sl($('fx'),'Echo brightness (low = darker)',800,12000,100,hz,'eTone');
+sw($('ns'),'Noise suppression','Removes background noise. On Android this can switch the phone to call mode and keep sound on the phone speaker. Keep OFF for Bluetooth or an amplifier','ns',restart);
+sw($('ns'),'Echo cancellation','Stops the speaker sound being picked up again. If your voice sounds choppy, turn this OFF','ec',restart);
+sw($('ns'),'Auto gain control','Keeps your voice level steady. Keep OFF for Bluetooth or an amplifier (it can force call mode)','agc',restart);
+sw($('gate'),'Noise gate','Mutes the mic when you are not talking (removes hiss)','gateOn');
+sl($('gate'),'Gate sensitivity (how loud before it opens)',-80,-20,1,v=>v+' dB','gate');sl($('gate'),'Gate hold (how long it stays open after talking)',0,1000,10,v=>v+' ms','hold');
+sl($('flt'),'Remove deep rumble (low-cut)',20,400,5,hz,'lowcut');sl($('flt'),'Remove hiss (high-cut)',3000,20000,100,hz,'highcut');
+sw($('flt'),'Limiter / compressor','Evens out loud peaks so the sound does not distort','comp');
+sw($('flt'),'Direct mode','Plain mic sound with no effects. Use it to test','direct',direct);
+sw($('flt'),'Media-player output','Recommended for Bluetooth or AUX. Sends the sound through Android media so it follows the connected speaker. Turn OFF for the lowest delay on the phone speaker','route',route);
+sw($('app'),'Keep screen on','Stops the screen turning off while live','awake',lock);
+const th=document.createElement('div');th.className='chips';['auto','dark','light'].forEach(n=>{const c=document.createElement('button');c.className='chip';c.textContent='Theme: '+n;c.onclick=()=>{S.theme=n;save();skin()};th.appendChild(c)});$('app').appendChild(th);
+[270,180,45,210,340,140].forEach(h=>{const c=document.createElement('button');c.className='chip';c.textContent='●';c.style.color=`hsl(${h} 85% 70%)`;c.onclick=()=>{S.hue=h;save();skin()};$('hues').appendChild(c)});
+function fx2(){const n=ctx.sampleRate*2.2|0,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}
+ rv=ctx.createConvolver();rv.buffer=b;rvg=ctx.createGain();comp.connect(rv);rv.connect(rvg);rvg.connect(master);
+ ro=ctx.createOscillator();rm=ctx.createGain();rm.gain.value=0;rmw=ctx.createGain();ro.connect(rm.gain);comp.connect(rm);rm.connect(rmw);rmw.connect(master);ro.start()}
+function mediaKeys(){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:'Live Mic'});['play','pause'].forEach((a,i)=>navigator.mediaSession.setActionHandler(a,()=>{S.mute=i==1;save();syncs.forEach(f=>f());apply()}))}catch(e){}}
+// Pro tools
+sw($('tfx'),'Reverb','Adds a hall or room echo to your voice','rvOn');sl($('tfx'),'Reverb amount',0,1,.01,pct,'rvMix');
+sl($('tfx'),'Robot voice amount (0 = normal voice)',0,1,.01,pct,'rob');sl($('tfx'),'Robot tone (pitch of the robot effect)',20,300,1,hz,'robHz');
+sl($('tmu'),'Delay the sound (use to sync two speakers)',0,1,.01,ms,'oDel');
+const pv=()=>$('pt').hidden=!S.ptt;
+sw($('tmu'),'Push-to-talk','Mic stays silent until you hold the Hold to talk button on the Live tab','ptt',()=>{pv();apply()});pv();
+['pointerdown','pointerup','pointercancel','pointerleave'].forEach(e=>$('pt').addEventListener(e,()=>{held=e=='pointerdown';apply()}));
+sw($('tmu'),'Follow device changes','Switches the mic automatically when you connect or remove a headset','autoSw');
+[0,15,30,60].forEach(m=>{const c=document.createElement('button');c.className='chip';c.textContent=m?m+' min':'Off';c.onclick=()=>{clearTimeout(st);if(m)st=setTimeout(()=>{stop();toast('Sleep timer: stopped')},m*6e4);toast(m?'Will stop in '+m+' min':'Timer off')};$('slp').appendChild(c)});
+let rt,t0;$('rb').onclick=()=>{if(rec&&rec.state=='recording')return rec.stop();if(!ctx)return toast('Go live first');
+ const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];rec=new MediaRecorder(tx.stream,mt?{mimeType:mt}:{});
+ rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ rec.onstop=()=>{clearInterval(rt);$('rb').textContent='Start recording';const m=rec.mimeType||'',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:m}));
+  a.download='livemic-'+new Date().toISOString().slice(11,19).replace(/:/g,'')+(m.includes('mp4')?'.m4a':m.includes('ogg')?'.ogg':'.webm');a.textContent='⬇ '+a.download;a.className='chip';$('rl').prepend(a)};
+ rec.start(1000);t0=Date.now();rt=setInterval(()=>$('rb').textContent='Stop · '+((Date.now()-t0)/1000|0)+'s',500)};
+const SC=()=>{try{return JSON.parse(localStorage.getItem('lmSc'))||{}}catch(e){return{}}};
+const lbl=()=>[...$('sc').children].slice(0,3).forEach((c,i)=>c.textContent=(SC()[i+1]?'Load':'Save')+' scene '+(i+1));
+function loadSc(n){const s=SC()[n];if(!s)return toast('Scene '+n+' is empty');const k=[S.inDev,S.outDev];S=Object.assign(JSON.parse(JSON.stringify(D)),s);S.inDev=k[0];S.outDev=k[1];save();syncs.forEach(f=>f());skin();pv();route();direct();lock();apply();restart();toast('Scene '+n+' loaded')}
+[1,2,3].forEach(n=>{const c=document.createElement('button');c.className='chip';c.onclick=()=>{if(SC()[n])return loadSc(n);const s=SC(),o={...S};delete o.inDev;delete o.outDev;s[n]=o;try{localStorage.setItem('lmSc',JSON.stringify(s))}catch(e){}lbl();toast('Scene '+n+' saved')};$('sc').appendChild(c)});
+{const c=document.createElement('button');c.className='chip';c.textContent='Clear scenes';c.onclick=()=>{try{localStorage.removeItem('lmSc')}catch(e){}lbl()};$('sc').appendChild(c)}lbl();
+let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('ins').hidden=false});$('ins').onclick=()=>ip&&ip.prompt();
+// NFC
+const CMDS=[['toggle','Toggle live'],['mute','Toggle mute'],...Object.keys(PRE).map(n=>['preset:'+n,'EQ preset: '+n]),['scene:1','Scene 1'],['scene:2','Scene 2'],['scene:3','Scene 3']];
+CMDS.forEach(c=>$('nfc').add(new Option(c[1],c[0])));
+function run(c){const[a,b]=c.split(':');if(a=='toggle')ctx?stop():start();else if(a=='live'&&!ctx)start();else if(a=='stop'&&ctx)stop();
+ else if(a=='mute'){S.mute=!S.mute;save();syncs.forEach(f=>f());apply();toast(S.mute?'Muted':'Unmuted')}
+ else if(a=='preset'&&PRE[b]){S.eq=[...PRE[b]];syncs.forEach(f=>f());apply();save();toast('Preset: '+b)}else if(a=='scene')loadSc(b)}
+const nf=()=>'NDEFReader'in window||(toast('NFC needs Chrome on Android'),0);
+$('nfw').onclick=async()=>{if(!nf())return;try{toast('Hold a tag to the back of your phone');await new NDEFReader().write({records:[{recordType:'url',data:location.href.split(/[?#]/)[0]+'?cmd='+encodeURIComponent($('nfc').value)}]});toast('Tag written ✓')}catch(e){toast('NFC: '+(e.message||e.name))}};
+$('nfr').onclick=async()=>{if(!nf())return;try{const r=new NDEFReader();await r.scan();toast('Scanning. Tap a tag');r.onreading=e=>{for(const m of e.message.records){if(m.recordType=='url'||m.recordType=='text'){const q=new TextDecoder(m.encoding||'utf-8').decode(m.data).match(/cmd=([^&#]+)/);if(q){run(decodeURIComponent(q[1]));break}}}}}catch(e){toast('NFC: '+(e.message||e.name))}};
+{const q=new URLSearchParams(location.search).get('cmd');if(q)setTimeout(()=>run(q),400)}
+// Bluetooth
+const BT=/bluetooth|\bbt\b|airpods|buds|headset|hands-?free|jbl|sony|bose/i;
+const MAC=/^([0-9a-f]{2}[:-]){2,}/i;
+async function btList(){if(!md||!md.enumerateDevices)return;const el=$('btl');el.innerHTML='';const all=(await md.enumerateDevices()).filter(d=>d.kind!='videoinput'&&d.deviceId!='default'&&d.deviceId!='communications');
+ $('bts').textContent=all.length?'Audio devices found:':'No devices listed yet. Start the mic once and allow permission.';
+ all.forEach(d=>{const bt=BT.test(d.label)||MAC.test(d.label),n=!d.label?'Unnamed device':MAC.test(d.label)?'Bluetooth device '+d.label:d.label,c=document.createElement('button');c.className='chip';c.textContent=(d.kind=='audioinput'?'Mic: ':'Speaker: ')+n+(bt?' (Bluetooth)':'');
+  c.onclick=()=>{if(d.kind=='audioinput'){S.inDev=d.deviceId;save();ctx?restart():devs()}else{S.outDev=d.deviceId;save();setOut(d.deviceId);devs()}toast('Selected '+n)};el.appendChild(c)})}
+$('btfix').onclick=async()=>{try{const l=(await md.enumerateDevices()).filter(d=>d.kind=='audioinput'&&!BT.test(d.label)&&!MAC.test(d.label)&&d.deviceId!='default'&&d.deviceId!='communications');
+ S.inDev=l[0]?l[0].deviceId:'';S.route=true;S.outDev='';S.ns=S.ec=S.agc=false;save();syncs.forEach(f=>f());if(ctx){route();await restart()}else await start();btList();setTimeout(()=>ctx&&$('test').click(),1200);toast('Using phone mic. Listen for the beep on the speaker.')}catch(e){toast('Could not start: '+(e.message||e.name))}};
+$('btp').onclick=async()=>{if(!navigator.bluetooth)return toast('Web Bluetooth needs Chrome');try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});let t=d.name||'Device';
+ try{const g=await d.gatt.connect(),v=await(await(await g.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue();t+=' · battery '+v.getUint8(0)+'%'}catch(e){}
+ $('bti').textContent=t+'. (Sound routing is handled by Android once paired.)';btList()}catch(e){e.name!='NotFoundError'&&toast('Bluetooth: '+(e.message||e.name))}};
+// Wireless (WebRTC, manual code swap, no server)
+sw($('wc'),'High quality stereo (music)','Better sound but uses more data. Off = voice mode','hq');sw($('wc'),'Connect over the internet','Turn ON only if the two phones are not on the same Wi-Fi','stun');sl($('wc'),'Volume on this phone (receiving)',0,1,.05,pct,'rxVol');
+const wm=m=>{$('wm0').classList.toggle('on',!m);$('wm1').classList.toggle('on',!!m);$('mk').hidden=$('cn').hidden=!!m;$('rp').hidden=!m;
+ $('wd').textContent=m?'This phone plays sound from another phone. Paste the code from the sender, tap Step 2, then send the reply code back to the sender.':'This phone sends its mic. Go live first. Step 1: create your code and send it to the other phone. Step 3: paste the code it sends back, then tap Connect.'};
+$('wm0').onclick=()=>wm(0);$('wm1').onclick=()=>wm(1);wm(0);
+const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function enc(o){const j=JSON.stringify(o);if(!window.CompressionStream)return'p'+btoa(unescape(encodeURIComponent(j)));return'z'+b64(new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}
+async function dec(s){s=s.trim();const t=s[0];s=s.slice(1);if(t=='p')return JSON.parse(decodeURIComponent(escape(atob(s))));return JSON.parse(await new Response(new Blob([ub(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+function rtc(){pc&&pc.close();pc=new RTCPeerConnection({iceServers:S.stun?[{urls:'stun:stun.l.google.com:19302'}]:[]});
+ pc.onconnectionstatechange=()=>{$('wst').textContent='Link: '+pc.connectionState;if(pc.connectionState=='connected')toast('Wireless link connected')}}
+const ice=()=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,4000)});
+const opus=s=>s.replace(/(a=fmtp:\d+ [^\r\n]*minptime[^\r\n]*)/,`$1;stereo=${+S.hq};sprop-stereo=${+S.hq};maxaveragebitrate=${S.hq?128000:32000}`);
+$('mk').onclick=async()=>{if(!ctx)return toast('Tap the mic button to go live first');try{rtc();pc.addTrack(tx.stream.getAudioTracks()[0],tx.stream);const o=await pc.createOffer();await pc.setLocalDescription({type:'offer',sdp:opus(o.sdp)});await ice();$('wo').value=await enc(pc.localDescription)}catch(e){toast('Link error: '+e.message)}};
+$('cn').onclick=async()=>{try{await pc.setRemoteDescription(await dec($('wi').value))}catch(e){toast('That code does not look right')}};
+$('rp').onclick=async()=>{try{rtc();pc.ontrack=e=>{const r=$('rx');r.srcObject=e.streams[0];r.play().catch(()=>{});try{e.receiver.jitterBufferTarget=0}catch(_){}};await pc.setRemoteDescription(await dec($('wi').value));const a=await pc.createAnswer();await pc.setLocalDescription({type:'answer',sdp:opus(a.sdp)});await ice();$('wo').value=await enc(pc.localDescription)}catch(e){toast('Link error: '+e.message)}};
+$('cp').onclick=async()=>{const t=$('wo').value;if(!t)return;try{navigator.share?await navigator.share({text:t}):await navigator.clipboard.writeText(t);toast('Code ready to send')}catch(e){}};
+$('ps').onclick=async()=>{try{$('wi').value=await navigator.clipboard.readText()}catch(e){toast('Paste manually into the box')}};
+btList();
+function skin(){const dark=S.theme=='dark'||(S.theme=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+ document.documentElement.dataset.t=dark?'dark':'light';document.documentElement.style.setProperty('--h',S.hue);
+ document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor}
+skin();matchMedia('(prefers-color-scheme:dark)').onchange=skin;
+[['p0','mic','Live'],['p1','tune','Equalizer'],['p2','fx','Effects'],['p3','set','Settings'],['p4','bt','Connect'],['p5','tool','Pro']].forEach((t,n)=>{
+ const b=document.createElement('button');b.innerHTML=`<i><svg viewBox="0 0 24 24"><path d="${P[t[1]]}"/></svg></i>${t[2]}`;
+ b.onclick=()=>{document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('a',p.id==t[0]));[...$('nav').children].forEach((x,j)=>x.classList.toggle('a',j==n));if(n==3)devs()};
+ $('nav').appendChild(b)});$('nav').firstChild.classList.add('a');
+
+// ---- audio ----
+let od,rv,rvg,rm,rmw,ro,tx,rec,pc,st,held=false,maxDb=-200,msd,ctx,stream,src,aIn,hpf,lpf,gain,pre,eq,comp,dry,dly,fb,fbf,wet,master,pan,an,gOpen=1,last=0,raf,gt,wl;
+function build(){
+ ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+ hpf=ctx.createBiquadFilter();hpf.type='highpass';lpf=ctx.createBiquadFilter();lpf.type='lowpass';
+ gain=ctx.createGain();pre=ctx.createGain();
+ eq=BANDS.map(b=>{const f=ctx.createBiquadFilter();f.type=b[1];f.frequency.value=b[0];f.Q.value=1;return f});
+ comp=ctx.createDynamicsCompressor();comp.knee.value=10;comp.attack.value=.003;comp.release.value=.15;
+ dry=ctx.createGain();dly=ctx.createDelay(1.5);fb=ctx.createGain();fbf=ctx.createBiquadFilter();fbf.type='lowpass';wet=ctx.createGain();
+ master=ctx.createGain();od=ctx.createDelay(2);pan=ctx.createStereoPanner();an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.7;
+ aIn=ctx.createAnalyser();aIn.fftSize=512;
+ let n=hpf;[lpf,gain,pre,...eq,comp].forEach(x=>{n.connect(x);n=x});
+ hpf.connect(aIn);comp.connect(dry);dry.connect(master);comp.connect(dly);dly.connect(wet);wet.connect(master);
+ dly.connect(fbf);fbf.connect(fb);fb.connect(dly);msd=ctx.createMediaStreamDestination();master.connect(od);od.connect(pan);master.connect(an);tx=ctx.createMediaStreamDestination();pan.connect(tx);fx2();route();
+ ctx.onstatechange=()=>{if(ctx&&ctx.state=='suspended')ctx.resume().catch(()=>{})};
+ apply()}
+function direct(){if(!ctx||!src)return;try{src.disconnect(master)}catch(e){}if(S.direct)src.connect(master);apply()}
+function route(){if(!ctx)return;const ae=$('ae');for(const d of [ctx.destination,msd]){try{pan.disconnect(d)}catch(e){}}
+ if(S.route){pan.connect(msd);ae.srcObject=msd.stream;ae.play().catch(()=>toast('Tap the mic button again to start media output'))}else{ae.srcObject=null;pan.connect(ctx.destination)}}
+function apply(){$('rx').volume=S.rxVol;if(!ctx)return;const t=ctx.currentTime,f=(p,v,c=.02)=>p.setTargetAtTime(v,t,c);
+ f(master.gain,S.mute||(S.ptt&&!held)?0:S.vol);f(rvg.gain,S.rvOn&&!S.direct?S.rvMix:0);f(rmw.gain,S.direct?0:S.rob);f(ro.frequency,S.robHz);f(od.delayTime,S.oDel);f(pan.pan,S.pan);f(hpf.frequency,S.lowcut);f(lpf.frequency,S.highcut);
+ f(pre.gain,Math.pow(10,(S.pre+S.boost)/20));eq.forEach((e,i)=>f(e.gain,S.eq[i]));
+ f(dly.delayTime,S.eTime,.05);f(fb.gain,S.echo?S.eFb:0);f(dry.gain,S.direct?0:1);f(wet.gain,S.echo&&!S.direct?S.eMix:0);f(fbf.frequency,S.eTone);
+ f(comp.threshold,S.comp?-12:0);f(comp.ratio,S.comp?12:1)}
+async function mic(){
+ const base={echoCancellation:S.ec,noiseSuppression:S.ns,autoGainControl:S.agc,latency:0};
+ try{return await md.getUserMedia({audio:S.inDev?{...base,deviceId:{exact:S.inDev}}:base})}
+ catch(e){if(S.inDev&&e.name=='OverconstrainedError'){S.inDev='';save();toast('Selected mic unavailable, using default');return mic()}throw e}}
+function attach(){src=ctx.createMediaStreamSource(stream);src.connect(hpf);if(S.direct)src.connect(master);
+ stream.getAudioTracks()[0].onended=()=>{if(!ctx)return;toast('Microphone disconnected');restart()}}
+async function restart(){if(!ctx)return;
+ try{stream.getTracks().forEach(t=>t.onended=null||t.stop());src.disconnect();stream=await mic();attach();showErr('');devs()}
+ catch(e){fail(e);stop()}}
+function fail(e){const m={NotAllowedError:'Microphone permission was denied. Allow it in your browser’s site settings, then try again.',
+ NotFoundError:'No microphone was found. Connect one and try again.',NotReadableError:'The microphone is being used by another app. Close it and try again.',
+ SecurityError:'Microphone access needs a secure (HTTPS) page.'}[e.name];showErr(m||'Mic error: '+(e.message||e.name))}
+async function start(){
+ if(!md||!window.isSecureContext){showErr('This browser or page cannot use the microphone. Open it over HTTPS in Chrome.');return}
+ try{showErr('');stream=await mic();build();attach();await ctx.resume();
+  maxDb=-200;gt=setInterval(gate,10);setTimeout(()=>{if(ctx&&maxDb<-75)showErr('No sound is reaching the app from the microphone. Check Chrome’s mic permission, close other apps using the mic, or pick another mic in Settings.')},3500);draw();lock();devs();btList();setUI(true);mediaKeys();
+  const l=((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000;$('lat').textContent='Latency ≈ '+l.toFixed(0)+' ms';
+  if(S.outDev)setOut(S.outDev);
+  if(!localStorage.getItem('lmTip')){toast('Use headphones to avoid feedback');try{localStorage.setItem('lmTip',1)}catch(e){}}
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close();ctx=null;fail(e)}}
+function stop(){clearTimeout(st);if(rec&&rec.state=='recording')rec.stop();cancelAnimationFrame(raf);clearInterval(gt);stream&&stream.getTracks().forEach(t=>{t.onended=null;t.stop()});
+ ctx&&ctx.close();$('ae').srcObject=null;ctx=src=stream=null;wl&&wl.release().catch(()=>{});wl=null;setUI(false);$('orb').style.setProperty('--l',0)}
+function setUI(on){$('orb').classList.toggle('on',on);$('ico').setAttribute('d',on?P.mic:P.off);$('state').textContent=on?'Live':'Stopped';
+ $('state').classList.toggle('on',on);$('hint').textContent=on?'Tap to stop':'Tap to go live';if(!on){$('gt').textContent='Gate –'}}
+function gate(){if(!ctx)return;const b=new Float32Array(aIn.fftSize);aIn.getFloatTimeDomainData(b);
+ let s=0;for(const v of b)s+=v*v;const d=20*Math.log10(Math.sqrt(s/b.length)+1e-9),now=performance.now();maxDb=Math.max(maxDb,d);
+ if(!S.gateOn||d>S.gate){last=now;gOpen=1}else if(now-last>S.hold)gOpen=0;
+ gain.gain.setTargetAtTime(gOpen,ctx.currentTime,gOpen?.005:.06);$('gt').textContent='Mic '+Math.max(-99,Math.round(d))+' dB'+(S.gateOn?(gOpen?' · gate open':' · gate closed'):'')}
+const cv=$('cv'),cx=cv.getContext('2d');
+function draw(){const r=devicePixelRatio||1,w=cv.clientWidth*r,h=cv.clientHeight*r;if(cv.width!=w){cv.width=w;cv.height=h}
+ const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);cx.clearRect(0,0,w,h);
+ cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--p')||'#fff';cx.fillStyle=getComputedStyle($('orb')).color;
+ const n=40,bw=w/n;let pk=0;for(let i=0;i<n;i++){const v=f[Math.floor(Math.pow(i/n,1.6)*90)+1]/255;pk=Math.max(pk,v);
+  const bh=Math.max(3*r,v*h);cx.beginPath();cx.roundRect(i*bw+bw*.15,(h-bh)/2,bw*.7,bh,bw*.35);cx.fill()}
+ $('orb').style.setProperty('--l',pk.toFixed(2));raf=requestAnimationFrame(draw)}
+async function lock(){try{if(S.awake&&ctx&&'wakeLock'in navigator){wl=await navigator.wakeLock.request('screen')}else if(wl){wl.release();wl=null}}catch(e){}}
+async function devs(){if(!md||!md.enumerateDevices)return;
+ try{const MC=/^([0-9a-f]{2}[:-]){2,}/i,l=await md.enumerateDevices(),nm=(d,k,i)=>d.deviceId=='default'?'Default (Android chooses)':d.deviceId=='communications'?'Call audio (not recommended)':MC.test(d.label)?'Bluetooth device '+d.label:d.label||k+' '+(i+1),
+ fl=(k,el,cur,x)=>{const a=l.filter(d=>d.kind==k);el.innerHTML='<option value="">'+(k=='audioinput'?'Automatic (Android chooses)':'Automatic (Bluetooth when connected)')+'</option>'+(x||'')+a.map((d,i)=>`<option value="${d.deviceId}">${nm(d,k,i)}</option>`).join('');el.value=cur;if(el.value!=cur)el.value=''};
+  fl('audioinput',$('din'),S.inDev,'<option value="__phone">Phone microphone (built-in)</option>');fl('audiooutput',$('dout'),S.outDev);
+  const ni=l.filter(d=>d.kind=='audioinput').length,no=l.filter(d=>d.kind=='audiooutput').length,ok=window.AudioContext&&'setSinkId'in AudioContext.prototype;$('dout').disabled=!ok;
+  let t=l.some(d=>d.label)?'Found '+ni+' microphone(s) and '+no+' speaker(s). ':'Start the mic once to see device names. ';
+  if(no<=1)t+='Android lists only the phone speaker here. This is normal: a connected Bluetooth or wired speaker is used automatically. Keep Media-player output ON and Noise suppression, Echo cancellation and Auto gain OFF. ';
+  if(!ok)t='Choosing the speaker is not supported in this browser. '+t;
+  const tk=stream&&stream.getAudioTracks()[0];if(tk)t+='Mic in use: '+tk.label+'.';
+  $('dnote').textContent=t}catch(e){}}
+async function setOut(id){for(const o of [ctx,$('ae')]){try{if(o&&o.setSinkId)await o.setSinkId(id)}catch(e){toast('Could not switch speaker')}}}
+async function phoneMic(){const l=(await md.enumerateDevices()).filter(d=>d.kind=='audioinput'&&!/bluetooth|headset|hands-?free|buds|airpods/i.test(d.label)&&!/^([0-9a-f]{2}[:-]){2,}/i.test(d.label)&&d.deviceId!='default'&&d.deviceId!='communications');return l[0]?l[0].deviceId:''}
+$('din').onchange=async()=>{let v=$('din').value;if(v=='__phone')v=await phoneMic();S.inDev=v;save();ctx?restart():devs()};
+$('dout').onchange=()=>{S.outDev=$('dout').value;save();setOut(S.outDev)};
+if(md)md.ondevicechange=()=>{devs();btList();if(ctx&&S.autoSw&&!S.inDev)restart()};
+$('test').onclick=()=>{if(!ctx){toast('Tap the mic button first');return}const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.25;o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.5);toast('Playing a beep. If you hear it, speakers work.')};
+$('orb').onclick=()=>ctx?stop():start();
+$('rst').onclick=()=>{const k=[S.inDev,S.outDev];S=JSON.parse(JSON.stringify(D));S.inDev=k[0];S.outDev=k[1];save();syncs.forEach(f=>f());skin();pv();route();direct();lock();apply();restart();toast('Settings reset')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx){ctx.resume().catch(()=>{});lock()}});
+if(!md||!window.isSecureContext)showErr('Open this page over HTTPS (for example GitHub Pages) to use the microphone.');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
