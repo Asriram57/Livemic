@@ -63,14 +63,14 @@ nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
   <div id="err"></div>
   <div class="card orbw"><button id="orb" aria-label="Start or stop"><svg viewBox="0 0 24 24"><path id="ico" d=""/></svg></button>
    <div id="hint" class="sub">Tap to go live</div><canvas id="cv"></canvas>
-   <div class="chips"><span class="chip" id="lat">Latency –</span><span class="chip" id="gt">Gate –</span><span class="chip" id="test">Test sound</span></div><button class="btn" id="pt" hidden>Hold to talk</button></div>
+   <div class="chips"><span class="chip" id="lat">Latency –</span><span class="chip" id="gt">Gate –</span><span class="chip" id="test">Play test beep</span></div><button class="btn" id="pt" hidden>Hold to talk</button></div>
   <div class="card"><h2>Output</h2><div id="live"></div></div>
  </section>
  <section class="pg" id="p1"><div class="card"><h2>Presets</h2><div class="chips" id="pre"></div></div>
   <div class="card"><h2>Equalizer · dB</h2><div class="eq" id="eq"></div><div id="eqx"></div></div></section>
  <section class="pg" id="p2"><div class="card"><h2>Echo effect</h2><div id="fx"></div></div></section>
  <section class="pg" id="p3">
-  <div class="card"><h2>Devices</h2><span class="sub">Microphone</span><select id="din"></select><span class="sub">Speaker / headphones</span><select id="dout"></select><div class="sub" id="dnote"></div></div>
+  <div class="card"><h2>Devices</h2><span class="sub">Microphone (sound input)</span><select id="din"></select><span class="sub">Speaker / headphones (sound output)</span><select id="dout"></select><div class="sub" id="dnote"></div></div>
   <div class="card"><h2>Noise &amp; echo</h2><div id="ns"></div></div>
   <div class="card"><h2>Noise gate</h2><div id="gate"></div></div>
   <div class="card"><h2>Filters &amp; dynamics</h2><div id="flt"></div></div>
@@ -79,23 +79,28 @@ nav .a{color:var(--fg)}nav .a i{background:var(--pc);color:var(--p)}
 
  <section class="pg" id="p4">
   <div class="card"><h2>Wireless link</h2><div class="sub" id="wd"></div>
-   <div class="chips"><button class="chip on" id="wm0">Send my mic</button><button class="chip" id="wm1">Receive</button><span class="chip" id="wst">Link: idle</span></div><div id="wc"></div>
-   <div class="sub">Code to send</div><textarea id="wo" readonly></textarea>
-   <div class="chips"><span class="chip" id="cp">Copy / share</span></div>
-   <div class="sub">Code received</div><textarea id="wi"></textarea>
-   <div class="chips"><span class="chip" id="ps">Paste</span></div>
-   <button class="btn" id="mk">Create code</button> <button class="btn" id="cn">Connect</button><button class="btn" id="rp" hidden>Create reply</button></div>
-  <div class="card"><h2>Bluetooth</h2><div class="sub" id="bts"></div><div class="chips" id="btl"></div>
-   <button class="btn" id="btp">Find Bluetooth device</button><div class="sub" id="bti"></div>
-   <div class="sub">Headset buttons: play/pause mutes and unmutes. Works best with Media-player output on.</div></div>
-  <div class="card"><h2>NFC tags</h2><div class="sub">Tap a tag to run a command, even to start Live.</div><select id="nfc"></select>
-   <div class="chips"><span class="chip" id="nfw">Write tag</span><span class="chip" id="nfr">Scan tags</span></div></div>
+   <div class="chips"><button class="chip on" id="wm0">Send my mic to another phone</button><button class="chip" id="wm1">Receive from another phone</button><span class="chip" id="wst">Link: idle</span></div><div id="wc"></div>
+   <div class="sub">Your code (send this to the other phone)</div><textarea id="wo" readonly></textarea>
+   <div class="chips"><span class="chip" id="cp">Copy or share my code</span></div>
+   <div class="sub">Other phone’s code (paste it here)</div><textarea id="wi"></textarea>
+   <div class="chips"><span class="chip" id="ps">Paste code</span></div>
+   <button class="btn" id="mk">Step 1: Create my code</button> <button class="btn" id="cn">Step 3: Connect</button><button class="btn" id="rp" hidden>Step 2: Create reply code</button></div>
+  <div class="card"><h2>Bluetooth speaker / amplifier</h2>
+   <div class="sub">Step 1: pair the speaker in Android Settings → Bluetooth. Step 2: tap the button below. The app will use your phone’s own mic and play the sound on the Bluetooth speaker, then play a test beep.</div>
+   <button class="btn" id="btfix">Use phone mic + play on Bluetooth</button>
+   <div class="sub" id="bts"></div><div class="chips" id="btl"></div>
+   <div class="sub">Tap a device above to select it. Mic = sound input. Speaker = sound output.</div>
+   <div class="sub">Some devices show only an address (like 00:11:22…) because Android hides their name from websites. That is normal.</div>
+   <div class="sub">Headset buttons: play/pause mutes and unmutes.</div>
+   <button class="btn" id="btp">Optional: check device battery</button><div class="sub" id="bti"></div></div>
+  <div class="card"><h2>NFC tags</h2><div class="sub">Stick an NFC tag somewhere. Choose what it should do, tap Write NFC tag, then touch the tag to the back of the phone. Touching it later runs that action.</div><select id="nfc"></select>
+   <div class="chips"><span class="chip" id="nfw">Write NFC tag</span><span class="chip" id="nfr">Start reading NFC tags</span></div></div>
  </section>
  <section class="pg" id="p5">
-  <div class="card"><h2>Recorder</h2><button class="btn" id="rb">Start recording</button><div class="chips" id="rl"></div></div>
+  <div class="card"><h2>Recorder</h2><div class="sub">Saves what you hear as an audio file you can download. Go live first.</div><button class="btn" id="rb">Start recording</button><div class="chips" id="rl"></div></div>
   <div class="card"><h2>Voice effects</h2><div id="tfx"></div></div>
-  <div class="card"><h2>Pro tools</h2><div id="tmu"></div><span class="sub">Sleep timer</span><div class="chips" id="slp"></div></div>
-  <div class="card"><h2>Scenes</h2><div class="chips" id="sc"></div><button class="btn" id="ins" hidden>Install app</button></div>
+  <div class="card"><h2>Pro tools</h2><div id="tmu"></div><span class="sub">Sleep timer (stop automatically after)</span><div class="chips" id="slp"></div></div>
+  <div class="card"><h2>Scenes</h2><div class="sub">Save all your settings in a slot. Tap Save scene on an empty slot, tap Load scene on a full slot.</div><div class="chips" id="sc"></div><button class="btn" id="ins" hidden>Install app</button></div>
  </section>
 </main><audio id="rx" playsinline autoplay hidden></audio>
 <audio id="ae" playsinline autoplay hidden></audio>
@@ -138,27 +143,27 @@ function showErr(m){const e=$('err');e.textContent=m;e.style.display=m?'block':'
 const pct=v=>Math.round(v*100)+'%',db=v=>(v>0?'+':'')+v+' dB',hz=v=>v>=1000?(v/1000)+' kHz':v+' Hz',ms=v=>Math.round(v*1000)+' ms';
 
 // ---- build screens ----
-sl($('live'),'Volume',0,3,.05,pct,'vol');sl($('live'),'Mic boost',0,30,1,v=>'+'+v+' dB','boost');
-sl($('live'),'Balance (L / R)',-1,1,.05,v=>v==0?'Center':(v<0?'L ':'R ')+Math.abs(v*100|0),'pan',1);
-sw($('live'),'Mute','Keeps everything running, silences output','mute');
+sl($('live'),'Output volume (how loud)',0,3,.05,pct,'vol');sl($('live'),'Mic boost (makes your voice louder)',0,30,1,v=>'+'+v+' dB','boost');
+sl($('live'),'Balance (left / right speaker)',-1,1,.05,v=>v==0?'Center':(v<0?'L ':'R ')+Math.abs(v*100|0),'pan',1);
+sw($('live'),'Mute','Silences the sound but keeps the mic on','mute');
 const BANDS=[[60,'lowshelf','60'],[150,'peaking','150'],[400,'peaking','400'],[1000,'peaking','1k'],[2400,'peaking','2.4k'],[6000,'peaking','6k'],[15000,'highshelf','15k']];
 BANDS.forEach((b,i)=>sl($('eq'),b[2],-12,12,.5,v=>v,['eq',i],1,1));
-sl($('eqx'),'Preamp',-12,12,.5,db,'pre',1);
+sl($('eqx'),'Level before EQ (preamp)',-12,12,.5,db,'pre',1);
 const PRE={Flat:[0,0,0,0,0,0,0],Voice:[-8,-4,0,3,4,2,-2],'Bass boost':[8,6,3,0,0,0,0],'Treble boost':[0,0,0,0,3,6,8],Clear:[-6,-3,-1,2,5,5,3],Radio:[-12,-8,-2,6,6,-4,-10],Warm:[4,3,1,0,-2,-4,-6]};
 for(const n in PRE){const c=document.createElement('button');c.className='chip';c.textContent=n;c.onclick=()=>{S.eq=[...PRE[n]];syncs.forEach(f=>f());apply();save()};$('pre').appendChild(c)}
-sw($('fx'),'Enable echo','Repeating delay effect','echo');
-sl($('fx'),'Delay time',.05,1,.01,ms,'eTime');sl($('fx'),'Repeats',0,.9,.01,pct,'eFb');
-sl($('fx'),'Mix',0,1,.01,pct,'eMix');sl($('fx'),'Tone (repeat brightness)',800,12000,100,hz,'eTone');
-sw($('ns'),'Noise suppression','Browser noise cancellation','ns',restart);
-sw($('ns'),'Echo cancellation','Stops speaker sound re-entering the mic','ec',restart);
-sw($('ns'),'Auto gain control','Automatic mic level','agc',restart);
-sw($('gate'),'Noise gate','Silences the mic when you stop talking','gateOn');
-sl($('gate'),'Threshold',-80,-20,1,v=>v+' dB','gate');sl($('gate'),'Hold time',0,1000,10,v=>v+' ms','hold');
-sl($('flt'),'Low-cut (rumble)',20,400,5,hz,'lowcut');sl($('flt'),'High-cut (hiss)',3000,20000,100,hz,'highcut');
-sw($('flt'),'Limiter / compressor','Prevents loud peaks and clipping','comp');
-sw($('flt'),'Direct mode','Bypasses all effects. Use it to test the mic','direct',direct);
-sw($('flt'),'Media-player output','Try this if sound plays only from the phone, not Bluetooth or AUX','route',route);
-sw($('app'),'Keep screen on','Stops the phone sleeping while live','awake',lock);
+sw($('fx'),'Enable echo','Adds repeating echoes to your voice','echo');
+sl($('fx'),'Echo gap (time between echoes)',.05,1,.01,ms,'eTime');sl($('fx'),'Echo repeats (how many times)',0,.9,.01,pct,'eFb');
+sl($('fx'),'Echo loudness (mix)',0,1,.01,pct,'eMix');sl($('fx'),'Echo brightness (low = darker)',800,12000,100,hz,'eTone');
+sw($('ns'),'Noise suppression','Removes background noise such as fans and street sound','ns',restart);
+sw($('ns'),'Echo cancellation','Stops the speaker sound being picked up again. If your voice sounds choppy, turn this OFF','ec',restart);
+sw($('ns'),'Auto gain control','Keeps your voice at a steady level automatically','agc',restart);
+sw($('gate'),'Noise gate','Mutes the mic when you are not talking (removes hiss)','gateOn');
+sl($('gate'),'Gate sensitivity (how loud before it opens)',-80,-20,1,v=>v+' dB','gate');sl($('gate'),'Gate hold (how long it stays open after talking)',0,1000,10,v=>v+' ms','hold');
+sl($('flt'),'Remove deep rumble (low-cut)',20,400,5,hz,'lowcut');sl($('flt'),'Remove hiss (high-cut)',3000,20000,100,hz,'highcut');
+sw($('flt'),'Limiter / compressor','Evens out loud peaks so the sound does not distort','comp');
+sw($('flt'),'Direct mode','Plain mic sound with no effects. Use it to test','direct',direct);
+sw($('flt'),'Media-player output','Turn ON if sound comes from the phone and not the Bluetooth speaker or AUX cable','route',route);
+sw($('app'),'Keep screen on','Stops the screen turning off while live','awake',lock);
 const th=document.createElement('div');th.className='chips';['auto','dark','light'].forEach(n=>{const c=document.createElement('button');c.className='chip';c.textContent='Theme: '+n;c.onclick=()=>{S.theme=n;save();skin()};th.appendChild(c)});$('app').appendChild(th);
 [270,180,45,210,340,140].forEach(h=>{const c=document.createElement('button');c.className='chip';c.textContent='●';c.style.color=`hsl(${h} 85% 70%)`;c.onclick=()=>{S.hue=h;save();skin()};$('hues').appendChild(c)});
 function fx2(){const n=ctx.sampleRate*2.2|0,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}
@@ -166,13 +171,13 @@ function fx2(){const n=ctx.sampleRate*2.2|0,b=ctx.createBuffer(2,n,ctx.sampleRat
  ro=ctx.createOscillator();rm=ctx.createGain();rm.gain.value=0;rmw=ctx.createGain();ro.connect(rm.gain);comp.connect(rm);rm.connect(rmw);rmw.connect(master);ro.start()}
 function mediaKeys(){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:'Live Mic'});['play','pause'].forEach((a,i)=>navigator.mediaSession.setActionHandler(a,()=>{S.mute=i==1;save();syncs.forEach(f=>f());apply()}))}catch(e){}}
 // Pro tools
-sw($('tfx'),'Reverb','Room / hall tail','rvOn');sl($('tfx'),'Reverb mix',0,1,.01,pct,'rvMix');
-sl($('tfx'),'Robot voice',0,1,.01,pct,'rob');sl($('tfx'),'Robot pitch',20,300,1,hz,'robHz');
-sl($('tmu'),'Output delay (sync speakers)',0,1,.01,ms,'oDel');
+sw($('tfx'),'Reverb','Adds a hall or room echo to your voice','rvOn');sl($('tfx'),'Reverb amount',0,1,.01,pct,'rvMix');
+sl($('tfx'),'Robot voice amount (0 = normal voice)',0,1,.01,pct,'rob');sl($('tfx'),'Robot tone (pitch of the robot effect)',20,300,1,hz,'robHz');
+sl($('tmu'),'Delay the sound (use to sync two speakers)',0,1,.01,ms,'oDel');
 const pv=()=>$('pt').hidden=!S.ptt;
-sw($('tmu'),'Push-to-talk','Silent until you hold the button on Live','ptt',()=>{pv();apply()});pv();
+sw($('tmu'),'Push-to-talk','Mic stays silent until you hold the Hold to talk button on the Live tab','ptt',()=>{pv();apply()});pv();
 ['pointerdown','pointerup','pointercancel','pointerleave'].forEach(e=>$('pt').addEventListener(e,()=>{held=e=='pointerdown';apply()}));
-sw($('tmu'),'Follow device changes','Switch mic when a headset connects or unplugs','autoSw');
+sw($('tmu'),'Follow device changes','Switches the mic automatically when you connect or remove a headset','autoSw');
 [0,15,30,60].forEach(m=>{const c=document.createElement('button');c.className='chip';c.textContent=m?m+' min':'Off';c.onclick=()=>{clearTimeout(st);if(m)st=setTimeout(()=>{stop();toast('Sleep timer: stopped')},m*6e4);toast(m?'Will stop in '+m+' min':'Timer off')};$('slp').appendChild(c)});
 let rt,t0;$('rb').onclick=()=>{if(rec&&rec.state=='recording')return rec.stop();if(!ctx)return toast('Go live first');
  const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];rec=new MediaRecorder(tx.stream,mt?{mimeType:mt}:{});
@@ -198,16 +203,20 @@ $('nfr').onclick=async()=>{if(!nf())return;try{const r=new NDEFReader();await r.
 {const q=new URLSearchParams(location.search).get('cmd');if(q)setTimeout(()=>run(q),400)}
 // Bluetooth
 const BT=/bluetooth|\bbt\b|airpods|buds|headset|hands-?free|jbl|sony|bose/i;
-async function btList(){if(!md||!md.enumerateDevices)return;const el=$('btl');el.innerHTML='';const l=(await md.enumerateDevices()).filter(d=>BT.test(d.label)&&d.kind!='videoinput');
- $('bts').textContent=l.length?'Bluetooth audio found. Tap to use it:':'No Bluetooth audio found. Pair it in Android Bluetooth settings, then start the mic once so names appear.';
- l.forEach(d=>{const c=document.createElement('button');c.className='chip';c.textContent=(d.kind=='audioinput'?'🎤 ':'🔊 ')+d.label;c.onclick=()=>{if(d.kind=='audioinput'){S.inDev=d.deviceId;save();ctx?restart():devs()}else{S.outDev=d.deviceId;save();setOut(d.deviceId);devs()}toast('Selected '+d.label)};el.appendChild(c)})}
+const MAC=/^([0-9a-f]{2}[:-]){2,}/i;
+async function btList(){if(!md||!md.enumerateDevices)return;const el=$('btl');el.innerHTML='';const all=(await md.enumerateDevices()).filter(d=>d.kind!='videoinput'&&d.deviceId!='default'&&d.deviceId!='communications');
+ $('bts').textContent=all.length?'Audio devices found:':'No devices listed yet. Start the mic once and allow permission.';
+ all.forEach(d=>{const bt=BT.test(d.label)||MAC.test(d.label),n=!d.label?'Unnamed device':MAC.test(d.label)?'Bluetooth device '+d.label:d.label,c=document.createElement('button');c.className='chip';c.textContent=(d.kind=='audioinput'?'Mic: ':'Speaker: ')+n+(bt?' (Bluetooth)':'');
+  c.onclick=()=>{if(d.kind=='audioinput'){S.inDev=d.deviceId;save();ctx?restart():devs()}else{S.outDev=d.deviceId;save();setOut(d.deviceId);devs()}toast('Selected '+n)};el.appendChild(c)})}
+$('btfix').onclick=async()=>{try{const l=(await md.enumerateDevices()).filter(d=>d.kind=='audioinput'&&!BT.test(d.label)&&!MAC.test(d.label)&&d.deviceId!='default'&&d.deviceId!='communications');
+ S.inDev=l[0]?l[0].deviceId:'';S.route=true;S.outDev='';save();syncs.forEach(f=>f());if(ctx){route();await restart()}else await start();btList();setTimeout(()=>ctx&&$('test').click(),1200);toast('Using phone mic. Listen for the beep on the speaker.')}catch(e){toast('Could not start: '+(e.message||e.name))}};
 $('btp').onclick=async()=>{if(!navigator.bluetooth)return toast('Web Bluetooth needs Chrome');try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});let t=d.name||'Device';
  try{const g=await d.gatt.connect(),v=await(await(await g.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue();t+=' · battery '+v.getUint8(0)+'%'}catch(e){}
- $('bti').textContent=t+'. Audio routing itself is done by Android once paired.';btList()}catch(e){e.name!='NotFoundError'&&toast('Bluetooth: '+(e.message||e.name))}};
+ $('bti').textContent=t+'. (Sound routing is handled by Android once paired.)';btList()}catch(e){e.name!='NotFoundError'&&toast('Bluetooth: '+(e.message||e.name))}};
 // Wireless (WebRTC, manual code swap, no server)
-sw($('wc'),'High quality stereo','Music mode, uses more data','hq');sw($('wc'),'Allow internet (STUN)','Needed when phones are not on the same Wi-Fi','stun');sl($('wc'),'Receive volume',0,1,.05,pct,'rxVol');
+sw($('wc'),'High quality stereo (music)','Better sound but uses more data. Off = voice mode','hq');sw($('wc'),'Connect over the internet','Turn ON only if the two phones are not on the same Wi-Fi','stun');sl($('wc'),'Volume on this phone (receiving)',0,1,.05,pct,'rxVol');
 const wm=m=>{$('wm0').classList.toggle('on',!m);$('wm1').classList.toggle('on',!!m);$('mk').hidden=$('cn').hidden=!!m;$('rp').hidden=!m;
- $('wd').textContent=m?'Paste the sender’s code, tap Create reply, then send the reply back.':'Go live, tap Create code, send it to the other phone, then paste its reply and Connect.'};
+ $('wd').textContent=m?'This phone plays sound from another phone. Paste the code from the sender, tap Step 2, then send the reply code back to the sender.':'This phone sends its mic. Go live first. Step 1: create your code and send it to the other phone. Step 3: paste the code it sends back, then tap Connect.'};
 $('wm0').onclick=()=>wm(0);$('wm1').onclick=()=>wm(1);wm(0);
 const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function enc(o){const j=JSON.stringify(o);if(!window.CompressionStream)return'p'+btoa(unescape(encodeURIComponent(j)));return'z'+b64(new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}
